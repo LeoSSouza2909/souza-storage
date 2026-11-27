@@ -51,5 +51,25 @@ Desenvolver uma solução que facilite o controle de estoque e melhore o process
 
 ---
 
+## 📸 Demonstração do sistema
+
+### Tela de login
+![Tela de login](screenshots/login.jpeg)
+
+### Gerenciamento de produtos e reposição
+![Tela de reposição](screenshots/reposicao.jpeg)
+
+### Criação de pedidos
+![Criação de pedidos](screenshots/criar-pedido.jpeg)
+
+### Importação de produtos
+![Importação de produtos](screenshots/importar-produtos.jpeg)
+
+### Gerenciamento de orçamentos
+![Lista de orçamentos](screenshots/orcamentos.jpeg)
+
+### Documento PDF gerado
+![Pedido de orçamento em PDF](screenshots/pedido-pdf.jpeg)
+
 *Projeto desenvolvido como parte de uma iniciativa acadêmica, aplicando conhecimentos de desenvolvimento Full Stack e banco de dados.*
 
