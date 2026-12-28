@@ -48,4 +48,4 @@ Desenvolver uma solução que facilite o controle de estoque e melhore o process
 **Leonardo Santos**
 
 - GitHub: [@LeoSSouza2909](https://github.com/LeoSSouza2909)
-- LinkedIn: (https://www.linkedin.com/in/leonardo-santos-souza)
+- LinkedIn: [Leonardo Santos Souza](https://www.linkedin.com/in/leonardo-santos-souza)
