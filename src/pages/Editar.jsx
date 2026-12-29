@@ -387,11 +387,11 @@ export default function Editar() {
           </div>
         ) : erro ? (
           <div className="reposicao-empty">
-            <p>{erro}</p>
-
-            <button type="button" onClick={carregarPecas}>
-              Tentar novamente
-            </button>
+            {erro && (
+              <p className="reposicao-error" role="alert">
+                {erro}
+              </p>
+            )}
           </div>
         ) : pecasFiltradas.length > 0 ? (
           <div className="reposicao-grid">

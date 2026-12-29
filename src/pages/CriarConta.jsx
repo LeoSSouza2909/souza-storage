@@ -4,6 +4,8 @@ import logo from "../assets/logo.png";
 import { useNavigate } from "react-router-dom";
 import { requisicaoApi } from "../services/api";
 import { useNotification } from "../components/NotificationContext";
+import AuthThemeToggle from "../components/AuthThemeToggle";
+import "./AuthPremium.css";
 
 function FieldIcon({ type }) {
   const common = {
@@ -251,7 +253,8 @@ function CriarConta() {
   }
 
   return (
-    <main className="register-page">
+    <main className="register-page auth-page">
+      <AuthThemeToggle />
       <div className="register-brand">
         <img src={logo} alt="Souza Storage" />
       </div>

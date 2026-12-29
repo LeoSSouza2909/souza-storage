@@ -4,6 +4,8 @@ import "./Login.css";
 import logo from "../assets/logo.png";
 import { requisicaoApi } from "../services/api";
 import { useNotification } from "../components/NotificationContext";
+import AuthThemeToggle from "../components/AuthThemeToggle";
+import "./AuthPremium.css";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -277,7 +279,8 @@ export default function Login() {
   }
 
   return (
-    <main className="login-page">
+    <main className="login-page auth-page">
+      <AuthThemeToggle />
       <section className="brand-section">
         <div className="brand-logo">
           <img src={logo} alt="Souza Storage" className="brand-image" />

@@ -628,6 +628,9 @@
   color: #a32121;
   font-size: 13px;
   text-align: center;
+  margin-top: 50px;
+  position: relative;
+  z-index: 2;
 }
 
 /* ==============================

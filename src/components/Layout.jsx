@@ -8,6 +8,10 @@ import OrcamentosModal from "./OrcamentosModal";
 
 export default function Layout({ titulo, children, pecas = [] }) {
   const [menuAberto, setMenuAberto] = useState(false);
+  const [tema, setTema] = useState(() => {
+    const salvo = localStorage.getItem("souza-storage-tema");
+    return salvo === "light" ? "light" : "dark";
+  });
   const [notificacoesAbertas, setNotificacoesAbertas] = useState(false);
   const [pedidoModalAberta, setPedidoModalAberta] = useState(false);
 
@@ -35,6 +39,11 @@ export default function Layout({ titulo, children, pecas = [] }) {
   const [erroConta, setErroConta] = useState("");
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = tema;
+    localStorage.setItem("souza-storage-tema", tema);
+  }, [tema]);
 
   function obterUrlLogo(endereco) {
     if (!endereco) return "";
@@ -294,14 +303,101 @@ export default function Layout({ titulo, children, pecas = [] }) {
     }
   }
 
+  const rotaAtual = window.location.pathname;
+  const itemAtivo = rotaAtual === "/editar" ? "Editar" : "Repor";
+
   return (
     <main className="layout-page">
+      {menuAberto && (
+        <button
+          className="sidebar-backdrop"
+          aria-label="Fechar menu"
+          onClick={() => setMenuAberto(false)}
+        />
+      )}
+
+      <aside className={`layout-sidebar ${menuAberto ? "sidebar-open" : ""}`}>
+        <div className="sidebar-brand">
+          <div className="sidebar-brand-mark">
+            <img src={logo} alt="Souza Storage" />
+          </div>
+          <div className="sidebar-brand-copy">
+            <strong>SOUZA STORAGE</strong>
+            <span>GESTÃO INTELIGENTE</span>
+          </div>
+          <button
+            type="button"
+            className="sidebar-close"
+            aria-label="Fechar menu"
+            onClick={() => setMenuAberto(false)}
+          >×</button>
+        </div>
+
+        <div className="sidebar-section-label">MENU PRINCIPAL</div>
+        <nav className="sidebar-navigation" aria-label="Menu principal">
+          <button
+            type="button"
+            className={itemAtivo === "Repor" ? "sidebar-link active" : "sidebar-link"}
+            onClick={() => selecionarOpcao("Repor")}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3 21 8 12 13 3 8 12 3Z" />
+              <path d="M3 8v9l9 5 9-5V8M12 13v9" />
+            </svg>
+            <span>Reposição</span>
+          </button>
+          <button
+            type="button"
+            className={itemAtivo === "Editar" ? "sidebar-link active" : "sidebar-link"}
+            onClick={() => selecionarOpcao("Editar")}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20H21" />
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+            </svg>
+            <span>Produtos</span>
+          </button>
+          <button type="button" className="sidebar-link" onClick={() => selecionarOpcao("Criar pedido")}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z" />
+            </svg>
+            <span>Criar pedido</span>
+          </button>
+          <button type="button" className="sidebar-link" onClick={() => selecionarOpcao("Orçamentos")}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+              <path d="M14 2v6h6M8 13h8M8 17h5" />
+            </svg>
+            <span>Orçamentos</span>
+          </button>
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="sidebar-status">
+            <span className="status-dot" />
+            <span>Sistema operacional</span>
+          </div>
+          <button type="button" className="sidebar-account-link" onClick={abrirInformacoesConta}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-5 3-8 8-8s8 3 8 8" />
+            </svg>
+            <span>Configurações da conta</span>
+          </button>
+          <button type="button" className="sidebar-account-link sidebar-logout" onClick={sairDaConta}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 17 15 12 10 7M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" />
+            </svg>
+            <span>Sair da conta</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="layout-main-area">
       <header className="layout-header">
         <button
           type="button"
-          className={`layout-icon-button menu-button ${
-            menuAberto ? "menu-ativo" : ""
-          }`}
+          className={`layout-icon-button menu-button ${menuAberto ? "menu-ativo" : ""}`}
           aria-label="Abrir menu"
           aria-expanded={menuAberto}
           onClick={() => setMenuAberto((aberto) => !aberto)}
@@ -313,9 +409,25 @@ export default function Layout({ titulo, children, pecas = [] }) {
           </svg>
         </button>
 
-        <h1>{titulo}</h1>
+        <div className="header-title-wrap">
+          <span className="header-eyebrow">ÁREA DE TRABALHO</span>
+          <h1>{titulo}</h1>
+        </div>
 
         <div className="layout-header-actions">
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-label={tema === "dark" ? "Ativar modo claro" : "Ativar modo escuro"}
+            title={tema === "dark" ? "Modo claro" : "Modo escuro"}
+            onClick={() => setTema((atual) => atual === "dark" ? "light" : "dark")}
+          >
+            {tema === "dark" ? (
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+            ) : (
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"/></svg>
+            )}
+          </button>
           <button
             type="button"
             className="layout-icon-button notification-button"
@@ -379,45 +491,6 @@ export default function Layout({ titulo, children, pecas = [] }) {
               <path d="M12 3H19C20.1 3 21 3.9 21 5V19C21 20.1 20.1 21 19 21H12" />
             </svg>
             <span>Sair da conta</span>
-          </button>
-        </nav>
-      )}
-
-      {menuAberto && (
-        <nav className="layout-menu" aria-label="Menu principal">
-          <button type="button" onClick={() => selecionarOpcao("Repor")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3 21 8 12 13 3 8 12 3Z" />
-              <path d="M3 8V17L12 22L21 17V8" />
-              <path d="M12 13V22" />
-            </svg>
-            <span>Repor</span>
-          </button>
-
-          <button type="button" onClick={() => selecionarOpcao("Editar")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 20H21" />
-              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
-            </svg>
-            <span>Editar</span>
-          </button>
-
-          <button type="button" onClick={() => selecionarOpcao("Criar pedido")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M22 2 11 13" />
-              <path d="m22 2-7 20-4-9-9-4Z" />
-            </svg>
-            <span>Criar pedido</span>
-          </button>
-
-          <button type="button" onClick={() => selecionarOpcao("Orçamentos")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-              <path d="M14 2v6h6" />
-              <path d="M8 13h8" />
-              <path d="M8 17h5" />
-            </svg>
-            <span>Orçamentos</span>
           </button>
         </nav>
       )}
@@ -491,6 +564,7 @@ export default function Layout({ titulo, children, pecas = [] }) {
 
         <div className="layout-page-content">{children}</div>
       </section>
+      </div>
 
       {orcamentosModalAberta && (
         <OrcamentosModal onClose={() => setOrcamentosModalAberta(false)} />
