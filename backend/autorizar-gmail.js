@@ -7,7 +7,7 @@ const { URL } = require("url");
 const oauth2Client = new google.auth.OAuth2(
   process.env.GOOGLE_CLIENT_ID,
   process.env.GOOGLE_CLIENT_SECRET,
-  "http://localhost:3001/oauth2callback",
+  "http://localhost:8080/oauth2callback",
 );
 
 const urlAutorizacao = oauth2Client.generateAuthUrl({
@@ -17,7 +17,7 @@ const urlAutorizacao = oauth2Client.generateAuthUrl({
 });
 
 const servidor = http.createServer(async (req, res) => {
-  const url = new URL(req.url, "http://localhost:3001");
+  const url = new URL(req.url, "http://localhost:8080");
 
   if (url.pathname !== "/oauth2callback") {
     res.writeHead(404);

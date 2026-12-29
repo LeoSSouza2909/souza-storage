@@ -1,7 +1,17 @@
+require("dotenv").config({
+  path: require("path").resolve(__dirname, ".env"),
+});
+
 const express = require("express");
 const mysql = require("mysql2/promise");
 const cors = require("cors");
 require("dotenv").config();
+console.log("Verificação das configurações Gmail:", {
+  clientId: !!process.env.GOOGLE_CLIENT_ID,
+  clientSecret: !!process.env.GOOGLE_CLIENT_SECRET,
+  refreshToken: !!process.env.GOOGLE_REFRESH_TOKEN,
+  gmailUser: !!process.env.GMAIL_USER,
+});
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const autenticar = require("./middleware/autenticar");
