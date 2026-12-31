@@ -7,6 +7,20 @@ import { useNotification } from "../components/NotificationContext";
 import AuthThemeToggle from "../components/AuthThemeToggle";
 import "./AuthPremium.css";
 
+function PasswordVisibilityIcon({ visible }) {
+  return visible ? (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+      <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 9 7 9 7a15 15 0 0 1-3 3.5M6.2 6.2C4.2 7.5 3 12 3 12s4 7 9 7a10 10 0 0 0 3-.5" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 12s4-7 9-7 9 7 9 7-4 7-9 7-9-7-9-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
 export default function Login() {
   const navigate = useNavigate();
   const { notificar } = useNotification();
@@ -24,6 +38,11 @@ export default function Login() {
   const [erroLogin, setErroLogin] = useState("");
   const [carregando, setCarregando] = useState(false);
 
+  const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [mostrarNovaSenha, setMostrarNovaSenha] = useState(false);
+  const [mostrarConfirmarNovaSenha, setMostrarConfirmarNovaSenha] =
+    useState(false);
+
   const [modalAberta, setModalAberta] = useState(false);
   const [emailRecuperacao, setEmailRecuperacao] = useState("");
   const [modalConfirmacaoAberta, setModalConfirmacaoAberta] = useState(false);
@@ -38,7 +57,6 @@ export default function Login() {
 
   const camposCodigoRef = useRef([]);
 
-  // LEMBRAR LOGIN
   useEffect(() => {
     if (lembrar) {
       localStorage.setItem("lembrarUsuario", "true");
@@ -48,7 +66,7 @@ export default function Login() {
     }
   }, [lembrar]);
 
-  // LOGIN CONECTADO AO BACKEND
+  // LOGIN
   async function handleLogin(event) {
     event.preventDefault();
 
@@ -68,18 +86,20 @@ export default function Login() {
         throw new Error("O servidor não retornou o token de acesso.");
       }
 
-      // Escolher onde armazenar o token
       const armazenamento = lembrar ? localStorage : sessionStorage;
       const outroArmazenamento = lembrar ? sessionStorage : localStorage;
 
       armazenamento.setItem("token", resposta.token);
+      console.log("Token salvo:", Boolean(armazenamento.getItem("token")));
+      console.log(
+        "Armazenamento utilizado:",
+        lembrar ? "localStorage" : "sessionStorage",
+      );
       armazenamento.setItem("usuario", JSON.stringify(resposta.usuario));
 
-      // Evitar manter duas sessões simultâneas
       outroArmazenamento.removeItem("token");
       outroArmazenamento.removeItem("usuario");
 
-      // Salvar ou remover o e-mail lembrado
       if (lembrar) {
         localStorage.setItem("emailLembrado", usuario.trim());
       } else {
@@ -87,7 +107,6 @@ export default function Login() {
       }
 
       notificar("sucesso", "Login realizado com sucesso!");
-
       navigate("/reposicao");
     } catch (erro) {
       setErroLogin(erro.message);
@@ -96,6 +115,7 @@ export default function Login() {
     }
   }
 
+  // CÓDIGO DE VERIFICAÇÃO
   function atualizarDigito(index, valor) {
     const numeros = valor.replace(/\D/g, "");
 
@@ -121,7 +141,6 @@ export default function Login() {
     });
 
     const proximoCampo = Math.min(index + digitos.length, 3);
-
     camposCodigoRef.current[proximoCampo]?.focus();
   }
 
@@ -204,6 +223,11 @@ export default function Login() {
 
       setModalConfirmacaoAberta(false);
       setModalNovaSenhaAberta(true);
+
+      setNovaSenha("");
+      setConfirmarNovaSenha("");
+      setMostrarNovaSenha(false);
+      setMostrarConfirmarNovaSenha(false);
     } catch (erro) {
       setErroRecuperacao(erro.message);
     } finally {
@@ -269,6 +293,8 @@ export default function Login() {
       setConfirmarNovaSenha("");
       setCodigo(["", "", "", ""]);
       setEmailRecuperacao("");
+      setMostrarNovaSenha(false);
+      setMostrarConfirmarNovaSenha(false);
 
       notificar("sucesso", resposta.mensagem || "Senha alterada com sucesso!");
     } catch (erro) {
@@ -281,6 +307,7 @@ export default function Login() {
   return (
     <main className="login-page auth-page">
       <AuthThemeToggle />
+
       <section className="brand-section">
         <div className="brand-logo">
           <img src={logo} alt="Souza Storage" className="brand-image" />
@@ -315,13 +342,23 @@ export default function Login() {
               </svg>
 
               <input
-                type="password"
+                type={mostrarSenha ? "text" : "password"}
                 placeholder="Senha"
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
                 autoComplete="current-password"
                 required
               />
+
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setMostrarSenha((anterior) => !anterior)}
+                aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                aria-pressed={mostrarSenha}
+              >
+                <PasswordVisibilityIcon visible={mostrarSenha} />
+              </button>
             </label>
 
             {erroLogin && (
@@ -352,7 +389,10 @@ export default function Login() {
               <button
                 type="button"
                 className="forgot-password"
-                onClick={() => setModalAberta(true)}
+                onClick={() => {
+                  setErroRecuperacao("");
+                  setModalAberta(true);
+                }}
               >
                 Esqueci a senha
               </button>
@@ -376,6 +416,8 @@ export default function Login() {
           </button>
         </div>
       </section>
+
+      {/* MODAL DE RECUPERAÇÃO */}
 
       {modalAberta && (
         <div className="modal-overlay" onClick={() => setModalAberta(false)}>
@@ -412,6 +454,8 @@ export default function Login() {
           </section>
         </div>
       )}
+
+      {/* MODAL DE CONFIRMAÇÃO DO CÓDIGO */}
 
       {modalConfirmacaoAberta && (
         <div
@@ -478,6 +522,7 @@ export default function Login() {
             >
               {reenviandoCodigo ? "Enviando..." : "Reenviar código"}
             </button>
+
             {mensagemReenvio && (
               <p className="recovery-success" role="status">
                 {mensagemReenvio}
@@ -486,6 +531,8 @@ export default function Login() {
           </section>
         </div>
       )}
+
+      {/* MODAL DE NOVA SENHA */}
 
       {modalNovaSenhaAberta && (
         <div
@@ -502,23 +549,65 @@ export default function Login() {
             <h2 id="new-password-title">Crie uma nova senha</h2>
 
             <form onSubmit={alterarSenha}>
-              <input
-                type="password"
-                placeholder="Nova senha"
-                value={novaSenha}
-                onChange={(event) => setNovaSenha(event.target.value)}
-                minLength={8}
-                required
-              />
+              <div className="password-input-wrapper">
+                <input
+                  type={mostrarNovaSenha ? "text" : "password"}
+                  placeholder="Nova senha"
+                  value={novaSenha}
+                  onChange={(event) => setNovaSenha(event.target.value)}
+                  autoComplete="new-password"
+                  minLength={8}
+                  required
+                />
 
-              <input
-                type="password"
-                placeholder="Confirmar senha"
-                value={confirmarNovaSenha}
-                onChange={(event) => setConfirmarNovaSenha(event.target.value)}
-                minLength={8}
-                required
-              />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setMostrarNovaSenha((anterior) => !anterior)}
+                  aria-label={
+                    mostrarNovaSenha ? "Ocultar senha" : "Mostrar senha"
+                  }
+                  aria-pressed={mostrarNovaSenha}
+                  title={mostrarNovaSenha ? "Ocultar senha" : "Mostrar senha"}
+                >
+                  <PasswordVisibilityIcon visible={mostrarNovaSenha} />
+                </button>
+              </div>
+
+              <div className="password-input-wrapper">
+                <input
+                  type={mostrarConfirmarNovaSenha ? "text" : "password"}
+                  placeholder="Confirmar senha"
+                  value={confirmarNovaSenha}
+                  onChange={(event) =>
+                    setConfirmarNovaSenha(event.target.value)
+                  }
+                  autoComplete="new-password"
+                  minLength={8}
+                  required
+                />
+
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() =>
+                    setMostrarConfirmarNovaSenha((anterior) => !anterior)
+                  }
+                  aria-label={
+                    mostrarConfirmarNovaSenha
+                      ? "Ocultar senha"
+                      : "Mostrar senha"
+                  }
+                  aria-pressed={mostrarConfirmarNovaSenha}
+                  title={
+                    mostrarConfirmarNovaSenha
+                      ? "Ocultar senha"
+                      : "Mostrar senha"
+                  }
+                >
+                  <PasswordVisibilityIcon visible={mostrarConfirmarNovaSenha} />
+                </button>
+              </div>
 
               {erroRecuperacao && (
                 <p className="recovery-error" role="alert">

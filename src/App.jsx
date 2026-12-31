@@ -29,7 +29,18 @@ function App() {
         setAutenticado(true);
       } catch (erro) {
         // Token inválido ou expirado.
-        localStorage.removeItem("token");
+        const token =
+          localStorage.getItem("token") || sessionStorage.getItem("token");
+
+        console.log(
+          "Token no localStorage:",
+          Boolean(localStorage.getItem("token")),
+        );
+        console.log(
+          "Token no sessionStorage:",
+          Boolean(sessionStorage.getItem("token")),
+        );
+        console.log("Token encontrado pelo App:", Boolean(token));
         localStorage.removeItem("usuario");
 
         setAutenticado(false);

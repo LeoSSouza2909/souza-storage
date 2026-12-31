@@ -86,7 +86,7 @@
   padding: 7px;
   border: none;
   border-radius: 10px;
-  background: #48d51e;
+  background: #39845b;
   color: #fff;
   cursor: pointer;
 }
@@ -722,5 +722,127 @@
     background: var(--bg, #202027);
     color: var(--text-h, #f1f1f1);
     border-color: var(--border, #45454d);
+  }
+}
+
+/* =====================================
+   CARTÃO COM BOTÃO DE REMOÇÃO
+===================================== */
+
+.pedido-modal-card-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  gap: 6px;
+}
+
+.pedido-modal-card-wrapper .pedido-modal-peca {
+  width: 100%;
+}
+
+/* BOTÃO REMOVER DA REPOSIÇÃO */
+
+.pedido-modal-remover {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 4px;
+  border: 1px solid #d94343;
+  border-radius: 7px;
+  background: transparent;
+  color: #d94343;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.pedido-modal-remover:hover {
+  background: #d94343;
+  color: #fff;
+}
+
+.pedido-modal-remover:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 420px) {
+  .pedido-modal-remover {
+    min-height: 29px;
+    padding: 5px 2px;
+    font-size: 9px;
+  }
+}
+
+/* =====================================
+   BOTÕES DE AÇÃO DA SELEÇÃO
+===================================== */
+
+.pedido-modal-acoes-selecao {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  width: 100%;
+  margin: 14px 0;
+}
+
+.pedido-modal-acoes-selecao .pedido-selecionar-todos {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 12px;
+
+  border: 1px solid #3985ff;
+  border-radius: 8px;
+  background: #174b91;
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.pedido-modal-acoes-selecao .pedido-selecionar-todos:hover:not(:disabled) {
+  background: #216bd0;
+  border-color: #75aaff;
+}
+
+.pedido-modal-acoes-selecao .pedido-remover-selecionados {
+  border-color: #ff6666;
+  background: #8e2929;
+  color: #ffffff;
+}
+
+.pedido-modal-acoes-selecao .pedido-remover-selecionados:hover:not(:disabled) {
+  background: #bd3535;
+  border-color: #ff9292;
+}
+
+.pedido-modal-acoes-selecao .pedido-selecionar-todos:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* TELAS PEQUENAS */
+
+@media (max-width: 420px) {
+  .pedido-modal-acoes-selecao {
+    gap: 7px;
+  }
+
+  .pedido-modal-acoes-selecao .pedido-selecionar-todos {
+    padding: 8px 5px;
+    font-size: 10px;
   }
 }

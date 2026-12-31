@@ -74,7 +74,7 @@
   padding: 0;
   border: 1px solid #9c9c9c;
   border-radius: 15px;
-  background: #48d51e;
+  background: #39845b;
   color: #fff;
   font-size: 13px;
   cursor: pointer;
@@ -426,7 +426,7 @@
   padding: 0;
   border: none;
   border-radius: 18px;
-  background: #48d51e;
+  background: #39845b;
   color: #fff;
   font-size: 13px;
   cursor: pointer;
@@ -722,7 +722,7 @@
 .editar-feedback {
   width: 100%;
   margin: 10px 0;
-  color: #d93025;
+  color: #b94b50;
   font-size: 14px;
   text-align: center;
 }
@@ -842,7 +842,7 @@
 
   border: none;
   border-radius: 10px;
-  background: #48d51e;
+  background: #39845b;
   color: #fff;
 
   font-size: 9px;
@@ -1380,14 +1380,14 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: #dc3545;
+  color: #b94b50;
   font-size: 21px;
   cursor: pointer;
 }
 
 .importacao-erro {
   margin: 0;
-  color: #dc3545;
+  color: #b94b50;
   font-size: 12px;
 }
 
@@ -1594,14 +1594,14 @@
   padding: 0 10px;
   border: none;
   border-radius: 15px;
-  background: #dc3545;
+  background: #b94b50;
   color: #fff;
   font-size: 12px;
   cursor: pointer;
 }
 
 .editar-excluir-button:hover {
-  background: #bd2635;
+  background: #b94b50;
 }
 
 .editar-excluir-button:disabled {
@@ -1781,7 +1781,7 @@
 }
 
 .notificacao-erro {
-  border-left: 5px solid #dc3545;
+  border-left: 5px solid #b94b50;
 }
 
 .notificacao-aviso {
@@ -1810,7 +1810,7 @@
 }
 
 .notificacao-erro .notificacao-icone {
-  color: #dc3545;
+  color: #b94b50;
   background: #fdebed;
 }
 
@@ -1899,7 +1899,7 @@
   height: 55px;
   border-radius: 50%;
   background: #fff0f0;
-  color: #dc3545;
+  color: #b94b50;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1952,12 +1952,12 @@
 }
 
 .excluir-modal-confirmar {
-  background: #dc3545;
+  background: #b94b50;
   color: #fff;
 }
 
 .excluir-modal-confirmar:hover {
-  background: #bd2635;
+  background: #b94b50;
 }
 
 .excluir-modal-acoes button:disabled {

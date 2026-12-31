@@ -182,8 +182,7 @@ export default function Editar() {
       // Informar o resultado
       exibirNotificacao(
         "sucesso",
-        resposta.mensagem ||
-          `${resposta.total} produtos importados com sucesso!`,
+        `${resposta.importados} produtos importados e ${resposta.rejeitados} rejeitados.`,
       );
     } catch (erro) {
       setErroImportacao(

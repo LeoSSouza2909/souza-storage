@@ -2,12 +2,18 @@ import React, { useState } from "react";
 import "./PedidoModal.css";
 import { requisicaoApi } from "../services/api";
 
-export default function PedidoModal({ pecas = [], onClose }) {
+export default function PedidoModal({
+  pecas = [],
+  onClose,
+  onRemoverPeca,
+  carregando = false,
+}) {
   const [pesquisa, setPesquisa] = useState("");
   const [selecionadas, setSelecionadas] = useState([]);
   const [quantidades, setQuantidades] = useState({});
   const [etapa, setEtapa] = useState("selecao");
   const [gerando, setGerando] = useState(false);
+  const [removendo, setRemovendo] = useState(false);
   const [erro, setErro] = useState("");
 
   const pecasFiltradas = pecas.filter((peca) =>
@@ -61,6 +67,55 @@ export default function PedidoModal({ pecas = [], onClose }) {
 
       return [...new Set([...anterior, ...idsVisiveis])];
     });
+  }
+
+  async function removerSelecionadas() {
+    if (selecionadas.length === 0 || removendo || gerando) return;
+
+    const confirmar = window.confirm(
+      `Deseja remover ${selecionadas.length} produto(s) da lista de reposição? Eles continuarão cadastrados normalmente.`,
+    );
+
+    if (!confirmar) return;
+
+    setRemovendo(true);
+    setErro("");
+
+    const idsRemovidos = [];
+    let falhas = 0;
+
+    try {
+      for (const id of selecionadas) {
+        try {
+          await onRemoverPeca(id);
+          idsRemovidos.push(id);
+        } catch {
+          falhas++;
+        }
+      }
+
+      setSelecionadas((anterior) =>
+        anterior.filter((id) => !idsRemovidos.includes(id)),
+      );
+
+      setQuantidades((anterior) => {
+        const novasQuantidades = { ...anterior };
+
+        idsRemovidos.forEach((id) => {
+          delete novasQuantidades[id];
+        });
+
+        return novasQuantidades;
+      });
+
+      if (falhas > 0) {
+        setErro(
+          `${idsRemovidos.length} produto(s) removido(s). Não foi possível remover ${falhas} produto(s).`,
+        );
+      }
+    } finally {
+      setRemovendo(false);
+    }
   }
 
   function atualizarQuantidade(id, valor) {
@@ -120,7 +175,7 @@ export default function PedidoModal({ pecas = [], onClose }) {
     <div
       className="pedido-modal-overlay"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !gerando) {
+        if (event.target === event.currentTarget && !gerando && !removendo) {
           onClose();
         }
       }}
@@ -148,7 +203,7 @@ export default function PedidoModal({ pecas = [], onClose }) {
               className="pedido-download-button"
               aria-label="Avançar para quantidades"
               title="Avançar para quantidades"
-              disabled={selecionadas.length === 0 || gerando}
+              disabled={selecionadas.length === 0 || gerando || removendo}
               onClick={avancarParaQuantidades}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -163,7 +218,7 @@ export default function PedidoModal({ pecas = [], onClose }) {
               className="pedido-download-button"
               aria-label="Voltar para seleção"
               title="Voltar para seleção"
-              disabled={gerando}
+              disabled={gerando || removendo}
               onClick={() => {
                 setErro("");
                 setEtapa("selecao");
@@ -195,14 +250,27 @@ export default function PedidoModal({ pecas = [], onClose }) {
             </label>
 
             {pecasFiltradas.length > 0 && (
-              <button
-                type="button"
-                className="pedido-selecionar-todos"
-                onClick={alternarTodasSelecoes}
-                disabled={gerando}
-              >
-                {todasSelecionadas ? "Desmarcar todos" : "Selecionar todos"}
-              </button>
+              <div className="pedido-modal-acoes-selecao">
+                <button
+                  type="button"
+                  className="pedido-selecionar-todos"
+                  onClick={alternarTodasSelecoes}
+                  disabled={gerando || removendo}
+                >
+                  {todasSelecionadas ? "Desmarcar todos" : "Selecionar todos"}
+                </button>
+
+                <button
+                  type="button"
+                  className="pedido-selecionar-todos pedido-remover-selecionados"
+                  onClick={removerSelecionadas}
+                  disabled={selecionadas.length === 0 || gerando || removendo}
+                >
+                  {removendo
+                    ? "Removendo..."
+                    : `Remover selecionados (${selecionadas.length})`}
+                </button>
+              </div>
             )}
 
             <p className="pedido-modal-contador">
@@ -216,7 +284,9 @@ export default function PedidoModal({ pecas = [], onClose }) {
             )}
 
             <div className="pedido-modal-lista">
-              {pecasFiltradas.length > 0 ? (
+              {carregando ? (
+                <p className="pedido-modal-vazio">Carregando produtos...</p>
+              ) : pecasFiltradas.length > 0 ? (
                 <div className="pedido-modal-grid">
                   {pecasFiltradas.map((peca) => {
                     const selecionada = selecionadas.includes(peca.id);
@@ -224,13 +294,13 @@ export default function PedidoModal({ pecas = [], onClose }) {
                     return (
                       <button
                         type="button"
+                        key={peca.id}
                         className={`pedido-modal-peca ${
                           selecionada ? "pedido-peca-selecionada" : ""
                         }`}
-                        key={peca.id}
                         onClick={() => alternarSelecao(peca.id)}
                         aria-pressed={selecionada}
-                        disabled={gerando}
+                        disabled={gerando || removendo}
                       >
                         {peca.imagem ? (
                           <img src={peca.imagem} alt={peca.produto} />
